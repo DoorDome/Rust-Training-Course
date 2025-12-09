@@ -11,7 +11,16 @@
 // You can implement the function and use it right inside the `string_ownership` function.
 #[allow(dead_code)]
 pub fn string_ownership() {
-    !unimplemented!()
+    fn longest_owned(s1: String, s2: String) -> String {
+        if s1.len() >= s2.len() { s1 } else { s2 }
+    }
+
+    let a = String::from("Amogus");
+    let b = String::from("Sus!");
+
+    let result = longest_owned(a, b);
+
+    println!("Longest string: {}", result);
 }
 
 // BORROWING
@@ -25,7 +34,15 @@ pub fn string_ownership() {
 // You can implement the function and use it right inside the `simple_borrowing` function.
 #[allow(dead_code)]
 pub fn simple_borrowing() {
-    !unimplemented!()
+    fn print_length(s: &str) {
+        println!("Length: {}", s.len());
+    }
+
+    let string = String::from("AFasndfalsenbpw");
+
+    print_length(&string);
+
+    println!("String: {}", string);
 }
 
 // ----- 3 --------------------------------------
@@ -36,7 +53,21 @@ pub fn simple_borrowing() {
 // You can implement the function and use it right inside the `hard_borrowing` function.
 #[allow(dead_code)]
 pub fn hard_borrowing() {
-    !unimplemented!()
+    fn append_and_return_length(string: &mut String, suffix: &str) -> usize {
+        string.push_str(suffix);
+        string.len()
+    }
+
+    let mut text = String::from("I");
+
+    let len1 = append_and_return_length(&mut text, " love");
+    println!("After 1st append: '{}' with length {}", text, len1);
+
+    let len2 = append_and_return_length(&mut text, " Rust");
+    println!("After 2nd append: '{}' with length {}", text, len2);
+
+    let len3 = append_and_return_length(&mut text, "!");
+    println!("After 3rd append: '{}' with length {}", text, len3);
 }
 
 // SLICES
@@ -46,12 +77,23 @@ pub fn hard_borrowing() {
 // Write a function last_word(s: &str) -> &str that returns the last word from a string slice.
 // Assume words are separated by spaces.
 pub fn last_word(slice: &str) -> &str {
-    !unimplemented!()
+    slice.split_whitespace().last().unwrap_or("")
 }
 
 // ----- 5 --------------------------------------
 // Write a function longest_word(sentence: &str) -> &str that returns the longest word in a
 // sentence (string slice). If several words have the same maximum length, return the last one.
 pub fn longest_word(sentence: &str) -> &str {
-    !unimplemented!()
+    let mut result = "";
+    let mut max_len = 0;
+
+    for word in sentence.split_whitespace() {
+        let len = word.len();
+        if len >= max_len {
+            max_len = len;
+            result = word;
+        }
+    }
+
+    result
 }
