@@ -8,7 +8,7 @@
 // character of a string or an error message "Empty string" if the string is empty.
 
 pub fn first_char(text: &str) -> Result<char, String> {
-    !unimplemented!()
+    text.chars().next().ok_or_else(|| "Empty string".to_string())
 }
 
 // ----- 2 --------------------------------------
@@ -17,7 +17,9 @@ pub fn first_char(text: &str) -> Result<char, String> {
 // be parsed (if it is not an integer) return the `Err("Invalid number")` result.
 
 pub fn read_numbers_from_str(line: &str) -> Result<Vec<i32>, String> {
-    !unimplemented!()
+    line.split_whitespace()
+        .map(|word| word.parse::<i32>().map_err(|_| "Invalid number".to_string()))
+        .collect()
 }
 
 // OPTION
@@ -43,7 +45,9 @@ impl UserProfile {
     }
 
     pub fn get_email_domain(&self) -> Option<String> {
-        !unimplemented!()
+        self.email
+            .as_ref()
+            .and_then(|email| email.split('@').nth(1).map(|s| s.to_string()))
     }
 }
 
@@ -63,6 +67,21 @@ fn factorial(n: u32) -> u64 {
 #[cfg(test)]
 mod factorial_tests {
     // IMPLEMENT HERE:
+    use super::factorial;
+
+    #[test]
+    fn test_factorial_small() {
+        assert_eq!(factorial(0), 1);
+        assert_eq!(factorial(1), 1);
+        assert_eq!(factorial(2), 2);
+        assert_eq!(factorial(3), 6);
+        assert_eq!(factorial(4), 24);
+    }
+
+    #[test]
+    fn test_factorial_big() {
+        assert_eq!(factorial(10), 3_628_800);
+    }
 }
 
 // ----- 5 --------------------------------------
@@ -84,6 +103,26 @@ fn is_prime(number: u64) -> bool {
 #[cfg(test)]
 mod prime_tests {
     // IMPLEMENT HERE:
+    use super::is_prime;
+
+    #[test]
+    fn test_non_primes() {
+        assert!(!is_prime(0));
+        assert!(!is_prime(1));
+        assert!(!is_prime(4));
+        assert!(!is_prime(9));
+        assert!(!is_prime(100));
+    }
+
+    #[test]
+    fn test_primes() {
+        assert!(is_prime(2));
+        assert!(is_prime(3));
+        assert!(is_prime(5));
+        assert!(is_prime(7));
+        assert!(is_prime(11));
+        assert!(is_prime(157));
+    }
 }
 
 // WRITING DOCS
@@ -103,14 +142,30 @@ mod prime_tests {
 // - Additionally white the usage example for the `TemperatureLog` in the high-level docs.
 // - For the `average` method additionally write an example of its usage.
 
+/// A log of daily temperature readings for a specific city.
+///
+/// Allows to extract average temperature over recorded period.
+///
+/// # Examples
+///
+/// ```
+/// let mut log = TemperatureLog::new("Moscow");
+/// log.add_reading(2.5);
+/// log.add_reading(3.5);
+/// assert_eq!(log.average(), Some(3.0));
+/// ```
 #[allow(dead_code)]
 pub struct TemperatureLog {
+    /// The name of the city for which the temperature readings are collected.
     pub city: String,
+
+    /// A list of recorded daily temperature values.
     pub readings: Vec<f64>,
 }
 
 #[allow(dead_code)]
 impl TemperatureLog {
+    /// Creates an empty [`TemperatureLog`] for the given city.
     pub fn new(city: &str) -> Self {
         Self {
             city: city.to_string(),
@@ -118,10 +173,29 @@ impl TemperatureLog {
         }
     }
 
+    /// Adds a new temperature record to the [`TemperatureLog`].
     pub fn add_reading(&mut self, value: f64) {
         self.readings.push(value);
     }
 
+    /// Computes the average temperature of all readings.
+    ///
+    /// Returns [`None`] if no readings have been added.
+    ///
+    /// # Examples
+    ///
+    /// - With readings: 
+    /// ```
+    /// let mut log = TemperatureLog::new("Berlin");
+    /// log.add_reading(10.0);
+    /// log.add_reading(20.0);
+    /// assert_eq!(log.average(), Some(15.0));
+    /// ```
+    /// - Without readings: 
+    /// ```
+    /// let log = TemperatureLog::new("Tokyo");
+    /// assert_eq!(log.average(), None);
+    /// ```
     pub fn average(&self) -> Option<f64> {
         if self.readings.is_empty() {
             return None;
