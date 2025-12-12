@@ -14,7 +14,16 @@ use std::collections::HashMap;
 // If some words have the same frequency, return them in alphabetical order.
 
 pub fn word_frequencies(text: &str) -> Vec<(String, usize)> {
-    !unimplemented!()
+    let mut freq: HashMap<String, usize> = HashMap::new();
+
+    text.split_whitespace()
+        .map(|w| w.to_lowercase())
+        .for_each(|w| *freq.entry(w).or_insert(0) += 1);
+
+    let mut result: Vec<(String, usize)> = freq.into_iter().collect();
+    result.sort_by(|(w1, c1), (w2, c2)| c2.cmp(c1).then(w1.cmp(w2)));
+
+    result
 }
 
 // ----- 2 --------------------------------------
@@ -26,7 +35,17 @@ pub fn word_frequencies(text: &str) -> Vec<(String, usize)> {
 // If some letters have the same frequency, return them in alphabetical order.
 
 pub fn top_k_most_common_letters(text: &str, k: usize) -> Vec<(char, usize)> {
-    !unimplemented!()
+    let mut freq: HashMap<char, usize> = HashMap::new();
+
+    text.chars()
+        .filter(|c| c.is_alphabetic())
+        .map(|w| w.to_ascii_lowercase())
+        .for_each(|w| *freq.entry(w).or_insert(0) += 1);
+
+    let mut result: Vec<(char, usize)> = freq.into_iter().collect();
+    result.sort_by(|(w1, c1), (w2, c2)| c2.cmp(c1).then(w1.cmp(w2)));
+
+    result.into_iter().take(k).collect()
 }
 
 // CLOSURES
@@ -41,7 +60,11 @@ pub fn top_k_most_common_letters(text: &str, k: usize) -> Vec<(char, usize)> {
 // You must use closures in filtering and sorting.
 
 pub fn filter_and_sort_names(names: Vec<String>, minimum_length: usize) -> Vec<String> {
-    !unimplemented!()
+    let mut filtered: Vec<String> =
+        names.into_iter().filter(|n| n.len() >= minimum_length).collect();
+    filtered.sort_by(|n1, n2| n1.to_lowercase().cmp(&n2.to_lowercase()));
+
+    filtered
 }
 
 // ----- 4 --------------------------------------
@@ -52,5 +75,14 @@ pub fn filter_and_sort_names(names: Vec<String>, minimum_length: usize) -> Vec<S
 // - Returns the grouped map, sorted internally by student names.
 
 pub fn group_students_by_grade(students: Vec<(String, u32)>) -> HashMap<u32, Vec<String>> {
-    !unimplemented!()
+    let mut groups: HashMap<u32, Vec<String>> = HashMap::new();
+
+    students
+        .into_iter()
+        .for_each(|(student, score)| groups.entry(score).or_default().push(student));
+
+    groups
+        .iter_mut()
+        .for_each(|(_, names)| names.sort_by(|n1, n2| n1.to_lowercase().cmp(&n2.to_lowercase())));
+    groups
 }
